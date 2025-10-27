@@ -12,28 +12,28 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Collector;
 
-public class StatCollector implements Collector<Order, Map<RoomType, Long>, Map<RoomType, Long>> {
+public class StatCollector implements Collector<Order, Map<RoomType, Double>, Map<RoomType, Double>> {
 
     @Override
-    public Supplier<Map<RoomType, Long>> supplier() {
+    public Supplier<Map<RoomType, Double>> supplier() {
         return TreeMap::new;
     }
 
     @Override
-    public BiConsumer<Map<RoomType, Long>, Order> accumulator() {
-        return (map, order) -> map.merge(order.type(), order.price(), Long::sum);
+    public BiConsumer<Map<RoomType, Double>, Order> accumulator() {
+        return (map, order) -> map.merge(order.type(), order.price(), Double::sum);
     }
 
     @Override
-    public BinaryOperator<Map<RoomType, Long>> combiner() {
+    public BinaryOperator<Map<RoomType, Double>> combiner() {
         return (m1, m2) -> {
-            m1.keySet().stream().map(k1 -> m2.merge(k1, m1.get(k1), Long::sum));
+            m1.keySet().stream().map(k1 -> m2.merge(k1, m1.get(k1), Double::sum));
             return m2;
         };
     }
 
     @Override
-    public Function<Map<RoomType, Long>, Map<RoomType, Long>> finisher() {
+    public Function<Map<RoomType, Double>, Map<RoomType, Double>> finisher() {
         return Function.identity();
     }
 

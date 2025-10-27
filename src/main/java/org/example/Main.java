@@ -1,11 +1,11 @@
 package org.example;
 
-import com.google.gson.Gson;
 import org.example.entities.Order;
 import org.example.entities.RoomType;
 
 import java.time.Instant;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
@@ -14,10 +14,15 @@ import java.util.stream.Collectors;
 public class Main {
     public static void main(String[] args) {
 
-        Gson gson = new Gson();
+        Map<Long, List<Order>> ordersMap = new LinkedHashMap<>();
+        ordersMap.put(5000L, Order.generate(5000));
+        ordersMap.put(50000L, Order.generate(50000));
+        ordersMap.put(250000L, Order.generate(250000));
 
-        Map<Long, List<Order>> ordersMap = Map.of(5000L, Order.generate(5000), 50000L, Order.generate(50000), 250000L, Order.generate(250000));
-        Map<String, Function<List<Order>, Map<RoomType, Long>>> functions = Map.of("Iteration", Main::var1, "Stream API", Main::var2, "Collector", Main::var3);
+        Map<String, Function<List<Order>, Map<RoomType, Double>>> functions = new LinkedHashMap<>();
+        functions.put("Iteration", Main::iteration);
+        functions.put("Stream", Main::stream);
+        functions.put("Collector", Main::collector);
 
         for (var ok : ordersMap.entrySet()) {
             var count = ok.getKey();
@@ -27,31 +32,31 @@ public class Main {
                 var func = fk.getValue();
 
                 var timeStart = Instant.now();
-                var stat = func.apply(orders);
+                func.apply(orders);
                 var timeEnd = Instant.now();
 
-                System.out.printf("Type: %s, count: %d, time: %d ns, %d ms\nStat: %s\n", name, count, timeEnd.getNano() - timeStart.getNano(), timeEnd.toEpochMilli() - timeStart.toEpochMilli(), gson.toJson(stat));
+                System.out.printf("Type: %s, count: %d, time: %d ms%n", name, count, timeEnd.toEpochMilli() - timeStart.toEpochMilli());
             }
+            System.out.println();
         }
 
     }
 
-    public static Map<RoomType, Long> var1(List<Order> orders) {
-        Map<RoomType, Long> stat = new HashMap<>();
-        for (var order: orders) {
-            stat.putIfAbsent(order.type(), 0L);
+    public static Map<RoomType, Double> iteration(List<Order> orders) {
+        Map<RoomType, Double> stat = new HashMap<>();
+        for (var order : orders) {
+            stat.putIfAbsent(order.type(), 0.0);
             stat.compute(order.type(), (__, p) -> p + order.price());
         }
         return stat;
     }
 
-    public static Map<RoomType, Long> var2(List<Order> orders) {
+    public static Map<RoomType, Double> stream(List<Order> orders) {
         return orders.stream()
-                .collect(Collectors.groupingBy(Order::type, Collectors.summingLong(Order::price)));
+                .collect(Collectors.groupingBy(Order::type, Collectors.summingDouble(Order::price)));
     }
 
-    public static Map<RoomType, Long> var3(List<Order> orders) {
+    public static Map<RoomType, Double> collector(List<Order> orders) {
         return orders.stream().collect(new StatCollector());
     }
 }
-
