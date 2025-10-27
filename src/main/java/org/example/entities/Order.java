@@ -3,6 +3,7 @@ package org.example.entities;
 import org.instancio.Instancio;
 
 import java.time.LocalDateTime;
+import java.util.concurrent.TimeUnit;
 import java.util.List;
 import java.util.Random;
 
@@ -30,5 +31,12 @@ public record Order(
                 .supply(field(Order::hotel), Hotel::generate)
                 .supply(field(Order::guests), () -> Guest.generate(1 + RANDOM.nextInt(4)))
                 .create();
+    }
+
+    public double getPrice(long delay) {
+        try {
+            TimeUnit.NANOSECONDS.sleep(delay);
+        } catch (InterruptedException e) {}
+        return price;
     }
 }
