@@ -45,15 +45,15 @@ public class Main {
     public static Map<RoomType, Double> iteration(List<Order> orders) {
         Map<RoomType, Double> stat = new HashMap<>();
         for (var order : orders) {
-            stat.putIfAbsent(order.type(), 0.0);
-            stat.compute(order.type(), (__, p) -> p + order.price());
+            stat.putIfAbsent(order.getType(), 0.0);
+            stat.compute(order.getType(), (__, p) -> p + order.getPrice());
         }
         return stat;
     }
 
     public static Map<RoomType, Double> stream(List<Order> orders) {
         return orders.stream()
-                .collect(Collectors.groupingBy(Order::type, Collectors.summingDouble(Order::price)));
+                .collect(Collectors.groupingBy(Order::getType, Collectors.summingDouble(Order::getPrice)));
     }
 
     public static Map<RoomType, Double> collector(List<Order> orders) {

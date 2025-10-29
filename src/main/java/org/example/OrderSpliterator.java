@@ -8,10 +8,11 @@ import java.util.function.Consumer;
 public class OrderSpliterator implements Spliterator<Order> {
     private final List<Order> orders;
     private int index;
-    private static final long LIMIT = 15000;
+    private final int limit;
 
-    public OrderSpliterator(List<Order> orders) {
+    public OrderSpliterator(List<Order> orders, int limit) {
         this.orders = orders;
+        this.limit = limit;
         this.index = 0;
     }
 
@@ -27,12 +28,12 @@ public class OrderSpliterator implements Spliterator<Order> {
     @Override
     public Spliterator<Order> trySplit() {
         int remaining = orders.size() - index;
-        if (remaining <= LIMIT) return null;
+        if (remaining <= limit) return null;
 
         int mid = index + remaining / 2;
         List<Order> subList = orders.subList(index, mid);
         index = mid;
-        return new OrderSpliterator(subList);
+        return new OrderSpliterator(subList, limit);
     }
 
     @Override

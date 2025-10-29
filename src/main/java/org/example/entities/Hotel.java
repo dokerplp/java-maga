@@ -7,7 +7,14 @@ import java.util.Map;
 
 import static org.instancio.Select.all;
 
-public record Hotel(String name, String address) {
+public class Hotel {
+    private final String name;
+    private final String address;
+
+    public Hotel(String name, String address) {
+        this.name = name;
+        this.address = address;
+    }
 
     private static final Map<String, String> HOTEL_ADDRESSES = Map.ofEntries(
             Map.entry("Grand Plaza Hotel", "123 Broadway, New York, NY 10001"),
@@ -41,5 +48,12 @@ public record Hotel(String name, String address) {
                 .supply(all(Hotel.class), gen -> gen.oneOf(hotels))
                 .create();
     }
-}
 
+    public String getAddress() {
+        return address;
+    }
+
+    public String getName() {
+        return name;
+    }
+}

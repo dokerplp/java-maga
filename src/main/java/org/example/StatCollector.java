@@ -21,7 +21,7 @@ public class StatCollector implements Collector<Order, Map<RoomType, Double>, Ma
 
     @Override
     public BiConsumer<Map<RoomType, Double>, Order> accumulator() {
-        return (map, order) -> map.merge(order.type(), order.price(), Double::sum);
+        return (map, order) -> map.merge(order.getType(), order.getPrice(), Double::sum);
     }
 
     @Override
