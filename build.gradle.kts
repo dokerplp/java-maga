@@ -12,4 +12,5 @@ repositories {
 
 dependencies {
     implementation("org.instancio:instancio-core:2.16.0")
+    implementation("io.reactivex.rxjava3:rxjava:3.1.8")
 }
